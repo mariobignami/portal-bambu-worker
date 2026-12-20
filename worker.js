@@ -663,7 +663,18 @@ async function tratar(request) {
 
   // Páginas avulsas dentro do repo do site (não são ferramenta do app):
   // /<site>/<pagina>/ serve direto /<repo>/<pagina>/ da origem.
-  const PAGINAS_AVULSAS = { "negocio/orcamento-sem-prejuizo": true };
+  const PAGINAS_AVULSAS = {
+    "negocio/orcamento-sem-prejuizo": true,
+    "negocio/confeitaria-sem-prejuizo": true,
+    "negocio/kit-churrasqueiro-profissional": true,
+    "negocio/marmitas-sem-prejuizo": true,
+    "negocio/kit-buffet-festa-infantil": true,
+    "negocio/kit-eletricista-profissional": true,
+    "negocio/reforma-sem-prejuizo": true,
+    "negocio/salao-barbearia-sem-prejuizo": true,
+    "negocio/mei-organizado": true,
+    "negocio/kits": true,
+  };
   if (PAGINAS_AVULSAS[`${site.slug}/${segundo.toLowerCase()}`]) {
     if (resto.length > 0)
       return metodoLeitura ? naoEncontrado() : paginaErro(405, "Método não permitido", "Este endereço só aceita leitura (GET/HEAD).");
