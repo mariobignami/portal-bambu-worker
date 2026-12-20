@@ -661,6 +661,18 @@ async function tratar(request) {
       : passarMetodo(destino, request);
   }
 
+  // Páginas avulsas dentro do repo do site (não são ferramenta do app):
+  // /<site>/<pagina>/ serve direto /<repo>/<pagina>/ da origem.
+  const PAGINAS_AVULSAS = { "negocio/orcamento-sem-prejuizo": true };
+  if (PAGINAS_AVULSAS[`${site.slug}/${segundo.toLowerCase()}`]) {
+    if (resto.length > 0)
+      return metodoLeitura ? naoEncontrado() : paginaErro(405, "Método não permitido", "Este endereço só aceita leitura (GET/HEAD).");
+    if (segundo !== segundo.toLowerCase() || !barraFinal)
+      return redirecionar(`https://${DOMINIO}/${site.slug}/${segundo.toLowerCase()}/${consulta}`);
+    const destino = `${ORIGEM}/${site.repo}/${segundo.toLowerCase()}/${consulta}`;
+    return metodoLeitura ? servirOrigem(destino, request) : passarMetodo(destino, request);
+  }
+
   // /<site>/<ferramenta>[/] — qualquer coisa além disso é 404.
   if (resto.length > 0)
     return metodoLeitura ? naoEncontrado() : paginaErro(405, "Método não permitido", "Este endereço só aceita leitura (GET/HEAD).");
