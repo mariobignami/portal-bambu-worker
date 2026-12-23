@@ -494,7 +494,7 @@ function montarSeo(site, ferramenta) {
 @media(prefers-color-scheme:dark){.bambu-seo-tool a{color:#7dd3fc}.bambu-seo-tool .bst-rel a{color:inherit}}
 </style>
 ${partes.join("\n")}
-${anuncio}
+${site.slug === "pdf" ? "" : anuncio}
 </section>`;
 
   return { url, titulo, descricao, h1, scriptInicial, headTags, bloco };
