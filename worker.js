@@ -586,7 +586,8 @@ async function servirFerramenta(site, ferramenta, url, request) {
   if (!respostaOrigem.ok) return erroOrigem();
 
   const tipo = respostaOrigem.headers.get("content-type") || "";
-  if (!tipo.includes("text/html")) return respostaProxy(respostaOrigem, request);
+  const ehRaw = (respostaOrigem.url || "").includes("raw.githubusercontent.com");
+  if (!tipo.includes("text/html") && !ehRaw) return respostaProxy(respostaOrigem, request);
 
   const seo = montarSeo(site, ferramenta);
   try {
@@ -841,7 +842,9 @@ function posProcessar(resposta, request, url) {
   const headers = new Headers(resposta.headers);
   headers.delete("content-length"); headers.delete("content-encoding");
   const base = new Response(resposta.body, { status: 200, headers });
+  let canonVisto = false;
   const reescrita = new HTMLRewriter()
+    .on('link[rel="canonical"]', { element: (el) => { if (canonVisto) el.remove(); canonVisto = true; } })
     .on('meta[property="og:image"]', { element: (el) => el.remove() })
     .on('meta[name="twitter:image"]', { element: (el) => el.remove() })
     .on("head", { element(el) {
