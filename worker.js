@@ -688,7 +688,7 @@ async function tratar(request) {
 
   // Caminhos antigos de repo: /bambupdf[/extra] -> /pdf[/extra]
   const siteDoRepo = primeiro ? SITE_POR_REPO.get(primeiro.toLowerCase()) : null;
-  if (siteDoRepo) {
+  if (siteDoRepo && siteDoRepo.repo !== siteDoRepo.slug) {
     const extra = segmentos.slice(1).join("/");
     const destino = `/${siteDoRepo.slug}/${extra ? extra + (EXT_ESTATICA.test(extra) ? "" : "/") : ""}`;
     return redirecionar(`https://${DOMINIO}${destino}${consulta}`);
