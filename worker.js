@@ -660,11 +660,11 @@ async function tratar(request) {
 
   if (caminho === "/data/og-bambu-data.png") return respostaOg(OG_DATA_B64);
   if (/^\/og\/[a-z]+\.png$/.test(caminho)) return respostaOg(OG_PORTAL_B64);
-  if (["/privacidade/", "/termos/", "/sobre/"].includes(caminho)) {
+  if (["/privacidade/", "/termos/", "/sobre/", "/contato/"].includes(caminho)) {
     const destino = `${ORIGEM_RAW}${caminho}index.html${consulta}`;
     return metodoLeitura ? servirOrigem(destino, request) : passarMetodo(destino, request);
   }
-  if (["/privacidade", "/termos", "/sobre"].includes(caminho))
+  if (["/privacidade", "/termos", "/sobre", "/contato"].includes(caminho))
     return redirecionar(`https://${DOMINIO}${caminho}/${consulta}`);
   const SAZONAIS = {
     "calc/saque-aniversario-fgts": "saque-aniversario-fgts",
@@ -797,11 +797,11 @@ function rodapeFamilia(caminho) {
   if (caminho === "/estudo/")
     extra = `<p><strong>Novo:</strong> <a href="/estudo/media-ponderada-sisu/">Média ponderada do SISU</a></p>`;
   const ehFerramenta = /^\/[a-z]+\/[a-z0-9-]+\/$/.test(caminho);
-  const anuncio = caminho === "/" || ehFerramenta ? "" : blocoAnuncio();
+  const anuncio = ""; // espacos de publicidade removidos ate a aprovacao do AdSense
   return `${anuncio}<footer aria-label="Família Bambu" style="max-width:880px;margin:0 auto;padding:8px 20px 44px;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.55">
 ${extra}
 <nav aria-label="Sites da família Bambu" style="display:flex;flex-wrap:wrap;gap:2px 6px;border-top:1px solid rgba(127,127,127,.35);padding-top:14px">${links}</nav>
-<p style="font-size:14px"><a href="/sobre/" style="display:inline-flex;align-items:center;min-height:44px;padding:4px 10px">Sobre</a><a href="/privacidade/" style="display:inline-flex;align-items:center;min-height:44px;padding:4px 10px">Privacidade</a><a href="/termos/" style="display:inline-flex;align-items:center;min-height:44px;padding:4px 10px">Termos</a></p>
+<p style="font-size:14px"><a href="/sobre/" style="display:inline-flex;align-items:center;min-height:44px;padding:4px 10px">Sobre</a><a href="/contato/" style="display:inline-flex;align-items:center;min-height:44px;padding:4px 10px">Contato</a><a href="/privacidade/" style="display:inline-flex;align-items:center;min-height:44px;padding:4px 10px">Privacidade</a><a href="/termos/" style="display:inline-flex;align-items:center;min-height:44px;padding:4px 10px">Termos</a></p>
 </footer>`;
 }
 function scriptNavegacao(caminho) {
