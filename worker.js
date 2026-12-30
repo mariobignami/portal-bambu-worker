@@ -494,7 +494,7 @@ function montarSeo(site, ferramenta) {
 @media(prefers-color-scheme:dark){.bambu-seo-tool a{color:#7dd3fc}.bambu-seo-tool .bst-rel a{color:inherit}}
 </style>
 ${partes.join("\n")}
-${site.slug === "pdf" ? "" : anuncio}
+
 </section>`;
 
   return { url, titulo, descricao, h1, scriptInicial, headTags, bloco };
@@ -786,6 +786,231 @@ function aplicarSeguranca(resposta) {
 function blocoAnuncio() {
   return `<div style="margin:36px auto 8px;max-width:880px;padding:0 20px;text-align:center"><div style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.65;margin-bottom:6px">Publicidade</div><ins class="adsbygoogle" style="display:block;min-height:90px" data-ad-client="ca-pub-5726177251340565" data-ad-slot="3191846831" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({});<\/script></div>`;
 }
+// Conteudo editorial das paginas iniciais de cada frente e da home do portal.
+// Injetado pelo worker para dar substancia propria a cada pagina, com texto
+// diferente por frente: o que faz, para quem serve, exemplos, limites e FAQ.
+const EDITORIAL = {
+  "": {
+    titulo: "Ferramentas gratuitas para resolver tarefas do dia a dia",
+    intro: [
+      "O Portal Bambu reúne 19 frentes de ferramentas gratuitas que rodam direto no navegador, sem cadastro e sem instalar programa. A ideia é simples: aquelas tarefas pequenas que travam o dia, como converter um documento, comprimir um vídeo para mandar no WhatsApp, calcular uma rescisão ou montar um currículo, se resolvem em segundos, no celular ou no computador.",
+      "Na maior parte das ferramentas o arquivo nunca sai do seu aparelho: o processamento acontece no próprio navegador. Isso importa quando o documento é um contrato, uma foto pessoal ou um comprovante com dados sensíveis. Quando alguma frente precisa consultar uma base pública, como a tabela FIPE, isso é avisado na própria página."
+    ],
+    exemplos: ["Juntar os PDFs de um processo antes de enviar ao advogado.", "Descobrir quanto cai na conta no saque-aniversário do FGTS.", "Gerar o QR Code do Pix da lojinha e imprimir para o balcão.", "Redimensionar a foto 3x4 para um cadastro que só aceita tamanho exato."],
+    limites: "As ferramentas são utilitários, não substituem profissional habilitado: cálculo trabalhista não é parecer jurídico, calculadora de saúde não é diagnóstico e conversão de documento pode alterar diagramação complexa. Confira sempre o resultado antes de usar em documento oficial.",
+    faq: [["Preciso criar conta para usar?", "Não. Todas as frentes abrem direto na ferramenta, sem login e sem cadastro."], ["Meus arquivos são enviados para algum servidor?", "Na maioria das ferramentas, não: o arquivo é processado no seu navegador. As exceções são consultas a bases públicas, avisadas na página."], ["Funciona no celular?", "Sim. As páginas foram feitas para abrir bem no celular e no computador, sem instalar aplicativo."]]
+  },
+  pdf: {
+    titulo: "PDF sem programa instalado e sem enviar o documento",
+    intro: [
+      "O BambuPDF resolve o que normalmente exige programa pago: converter Word para PDF e PDF para Word, juntar vários arquivos num só, dividir páginas, comprimir para caber no limite de um e-mail ou de um sistema de protocolo, assinar, girar, numerar e proteger com senha.",
+      "Serve para quem lida com documento toda semana: estudante entregando trabalho, contador juntando notas, advogado montando um anexo, funcionário público protocolando em sistema que só aceita PDF abaixo de certo tamanho. Como a conversão roda no navegador, contrato e documento pessoal não passam por servidor de terceiro."
+    ],
+    exemplos: ["Juntar RG, comprovante de residência e diploma num PDF único para um concurso.", "Comprimir o PDF de 18 MB que o sistema da prefeitura recusou.", "Assinar o contrato de locação pelo celular, sem imprimir.", "Extrair só as páginas 3 a 5 de um edital de 80 páginas."],
+    limites: "PDF escaneado, feito só de imagem, não vira texto editável sem reconhecimento de caracteres, e diagramação muito complexa pode mudar na conversão para Word. Arquivos protegidos por senha precisam ser desbloqueados antes, com a senha correta.",
+    faq: [["O documento sai com marca d'água?", "Não. O arquivo gerado é limpo, sem marca e sem página de propaganda."], ["Existe limite de páginas?", "A ferramenta não impõe limite; o limite prático é a memória do seu aparelho em arquivos muito grandes."], ["Consigo usar no celular?", "Sim, inclusive assinar desenhando com o dedo na tela."]]
+  },
+  video: {
+    titulo: "Vídeo pronto para enviar, sem editor pesado",
+    intro: [
+      "O BambuVídeo faz os ajustes rápidos que um vídeo pede antes de ser enviado: comprimir para caber no WhatsApp ou no e-mail, cortar o começo e o fim, converter formato, extrair o áudio, gerar GIF e tirar foto de um quadro específico.",
+      "É pensado para quem grava no celular e precisa resolver na hora: o corretor que manda o tour do imóvel, a loja que posta o produto no status, o aluno que entrega o trabalho em vídeo. O processamento é local, então o vídeo da família não sobe para servidor nenhum."
+    ],
+    exemplos: ["Comprimir o vídeo de 3 minutos que o WhatsApp recusou pelo tamanho.", "Cortar os 10 segundos iniciais em que a câmera estava tremendo.", "Extrair o áudio da aula gravada para ouvir no ônibus.", "Transformar o trecho engraçado em GIF para o grupo."],
+    limites: "Vídeos muito longos ou em 4K pesam na memória do aparelho e podem demorar. Comprimir sempre troca um pouco de qualidade por tamanho menor, então guarde o original quando a qualidade importa.",
+    faq: [["O vídeo perde qualidade ao comprimir?", "Um pouco, é o preço do tamanho menor. Você escolhe o nível e pode comparar antes de baixar."], ["Aceita vídeo do iPhone?", "Sim, inclusive o formato MOV, convertendo para MP4 que abre em qualquer lugar."], ["Preciso instalar aplicativo?", "Não, tudo acontece na página do navegador."]]
+  },
+  audio: {
+    titulo: "Áudio limpo e no formato certo",
+    intro: [
+      "O BambuÁudio corta, junta, converte e ajusta volume de arquivos de som direto no navegador. Dá para transformar o áudio do WhatsApp em MP3, tirar o silêncio do começo de uma gravação, juntar as partes de uma entrevista e deixar a voz mais alta sem estourar.",
+      "Serve para quem grava aula, reunião, podcast caseiro ou mensagem de voz longa e precisa entregar o arquivo organizado. Como tudo é local, gravação de reunião de trabalho não sai do aparelho."
+    ],
+    exemplos: ["Cortar o trecho útil de uma gravação de 40 minutos de reunião.", "Converter o áudio .opus do WhatsApp para MP3 e arquivar.", "Juntar os três áudios que o cliente mandou em um só.", "Aumentar o volume da gravação feita longe do microfone."],
+    limites: "Ruído de fundo forte, como vento ou trânsito, só melhora até certo ponto sem programa profissional. Arquivos muito longos podem demorar conforme o aparelho.",
+    faq: [["Consigo cortar com precisão de segundos?", "Sim, você marca início e fim ouvindo o áudio na própria página."], ["O formato do WhatsApp é aceito?", "Sim, o .opus é lido e convertido para MP3 ou WAV."], ["Meu áudio é enviado para algum lugar?", "Não, o processamento é no seu navegador."]]
+  },
+  foto: {
+    titulo: "Foto no tamanho e no formato que pedem",
+    intro: [
+      "O BambuFoto redimensiona, corta, comprime e converte imagens, remove fundo, monta foto 3x4 e prepara foto de documento nos padrões que cadastros e concursos exigem. É a diferença entre a inscrição aceita e o retorno pedindo para enviar de novo.",
+      "Serve para quem precisa da foto certa agora: candidato a vaga, aluno fazendo matrícula, lojista montando catálogo, vendedor de marketplace que precisa de fundo branco. A imagem é tratada no navegador, sem subir foto pessoal para servidor."
+    ],
+    exemplos: ["Montar a foto 3x4 a partir de uma selfie bem iluminada.", "Comprimir a foto do documento para caber nos 500 KB do sistema.", "Tirar o fundo da foto do produto para o anúncio.", "Converter a imagem HEIC do iPhone para JPG."],
+    limites: "Foto de documento tem regra de enquadramento, fundo e iluminação que a ferramenta ajuda a cumprir, mas não conserta foto borrada ou com sombra no rosto. Remoção de fundo funciona melhor com contraste entre pessoa e cenário.",
+    faq: [["A foto 3x4 sai no tamanho de impressão?", "Sim, sai nas medidas padrão pronta para imprimir ou enviar digital."], ["Perde qualidade ao comprimir?", "Você controla o nível; para documento, o ideal é comprimir só até o limite pedido."], ["Minha foto fica salva no site?", "Não. O tratamento é local e nada é guardado."]]
+  },
+  qr: {
+    titulo: "QR Code e código de barras sem cadastro",
+    intro: [
+      "O BambuQR gera QR Code para link, texto, Wi-Fi, contato e Pix, além de códigos de barras nos padrões mais usados no comércio. Você digita o conteúdo, escolhe o tamanho e baixa a imagem pronta para imprimir ou compartilhar.",
+      "Serve para a lojinha que quer o Pix no balcão, o restaurante com cardápio digital, o evento com Wi-Fi para convidados e quem etiqueta produto. O código é gerado na página, sem conta e sem o link passar por encurtador de terceiro."
+    ],
+    exemplos: ["QR Code do Pix com valor fixo para a feira.", "Código do Wi-Fi da sala de espera, para o cliente conectar sem digitar senha.", "Etiquetas com código de barras para o estoque da loja.", "QR Code do cardápio colado na mesa."],
+    limites: "Confira sempre o código gerado com a câmera de outro celular antes de imprimir em quantidade. QR Code de Pix com valor errado cobra errado, então revise a chave e o valor com calma.",
+    faq: [["O QR Code expira?", "Não. Ele carrega o conteúdo direto e funciona para sempre, sem depender do site."], ["Posso usar comercialmente?", "Sim, inclusive imprimir em embalagem e material da loja."], ["O Pix gerado é válido em qualquer banco?", "Sim, segue o padrão do Banco Central e é lido pelos aplicativos bancários."]]
+  },
+  curriculo: {
+    titulo: "Currículo organizado, pronto para enviar",
+    intro: [
+      "O BambuCurrículo monta um currículo limpo e legível a partir dos seus dados, com modelos diretos que o recrutador consegue ler em segundos e que passam bem pelos sistemas de triagem das empresas. No fim, você baixa em PDF pronto para anexar.",
+      "Serve para quem está procurando o primeiro emprego, voltando ao mercado ou só precisa atualizar o documento sem brigar com editor de texto. Os dados ficam no seu navegador, nada é enviado nem guardado."
+    ],
+    exemplos: ["Primeiro currículo de quem só tem experiência informal.", "Versão enxuta de uma página para vaga de atendimento.", "Atualizar o currículo antigo com o curso recém-terminado.", "Gerar o PDF no celular para enviar pelo WhatsApp da empresa."],
+    limites: "A ferramenta organiza, mas não inventa experiência: descreva o que você realmente fez, com números quando tiver. Revise ortografia e telefone de contato antes de enviar, é o erro que mais elimina candidato.",
+    faq: [["O currículo sai em PDF?", "Sim, pronto para anexar em e-mail, site de vagas ou WhatsApp."], ["Preciso pagar para baixar?", "Não, a geração é gratuita e sem marca d'água."], ["Meus dados ficam salvos?", "Não. Fechou a página, os dados somem do navegador."]]
+  },
+  calc: {
+    titulo: "Calculadoras do bolso brasileiro, com a regra explicada",
+    intro: [
+      "O BambuCalc reúne as contas que o brasileiro faz toda hora e ninguém lembra a fórmula: rescisão trabalhista, saque-aniversário do FGTS, abono salarial, financiamento, juros compostos, desconto, porcentagem, regra de três e conversão de medidas.",
+      "Cada calculadora mostra não só o resultado, mas como chegou nele, com a regra ou a fórmula usada. Serve para conferir o holerite, decidir se vale antecipar o financiamento e não cair em promoção que não é promoção."
+    ],
+    exemplos: ["Conferir se a rescisão calculada pela empresa está certa.", "Descobrir quanto rende guardar 300 reais por mês por cinco anos.", "Comparar o preço à vista com o parcelado com juros.", "Calcular o desconto real da Black Friday."],
+    limites: "Regras trabalhistas e tributárias mudam e têm exceções por categoria e convenção coletiva. Use o resultado como conferência e planejamento, não como documento oficial; em divergência grande, procure o sindicato ou um contador.",
+    faq: [["As regras estão atualizadas?", "As calculadoras seguem as regras vigentes na data indicada em cada página; confira a observação de atualização."], ["Posso usar para conferir a empresa?", "Sim, é o uso mais comum. Se der diferença, peça a memória de cálculo ao RH."], ["Precisa de cadastro?", "Não, é abrir, preencher e ver o resultado."]]
+  },
+  dev: {
+    titulo: "Utilidades de desenvolvedor, direto no navegador",
+    intro: [
+      "O BambuDev junta as ferramentas miúdas de quem programa: formatar e validar JSON, codificar e decodificar Base64 e URL, gerar UUID e hash, testar expressão regular, converter timestamp e montar paleta de cores em hexadecimal.",
+      "Serve para o desenvolvedor que não quer instalar extensão nem colar dado de cliente em site desconhecido. Como tudo roda local, token, payload e trecho de código não saem da sua máquina."
+    ],
+    exemplos: ["Formatar o JSON minificado que a API devolveu para ler o erro.", "Decodificar o Base64 de um anexo para conferir o conteúdo.", "Gerar UUIDs para popular um banco de teste.", "Converter o timestamp do log para data legível."],
+    limites: "Ferramenta de navegador não substitui o ambiente de desenvolvimento para arquivos gigantes ou tarefas repetitivas em lote. Para segredo de produção, prefira sempre o terminal da sua própria máquina.",
+    faq: [["Meu código é enviado para algum servidor?", "Não. As conversões acontecem no navegador, offline depois que a página carrega."], ["Funciona sem internet?", "Depois de carregada, a maioria das ferramentas continua funcionando sem conexão."], ["Posso usar no trabalho?", "Sim, é gratuito e sem cadastro, inclusive para uso comercial."]]
+  },
+  negocio: {
+    titulo: "Conta de negócio pequeno, sem planilha complicada",
+    intro: [
+      "O BambuNegócio ajuda quem vende a precificar sem achismo: margem de lucro, markup, ponto de equilíbrio, custo de funcionário, preço com taxa de cartão e de marketplace e divisão de sociedade.",
+      "Serve para o MEI, a lojinha, o prestador de serviço e quem vende em marketplace e descobre no fim do mês que trabalhou de graça. As contas mostram cada componente do preço, para você enxergar onde o dinheiro vaza."
+    ],
+    exemplos: ["Descobrir o preço mínimo do bolo para não sair no prejuízo.", "Calcular quanto sobra de uma venda de 100 reais com taxa de marketplace.", "Saber quantas peças precisa vender para pagar o aluguel.", "Comparar contratar CLT ou prestador para a mesma função."],
+    limites: "Imposto varia por regime e município, e custo fixo esquecido distorce qualquer conta. Use como ponto de partida e revise os números com seu contador ao fechar o mês.",
+    faq: [["Serve para MEI?", "Sim, várias calculadoras foram pensadas para a realidade do microempreendedor."], ["A taxa de marketplace está incluída?", "Você informa a taxa da sua categoria e a conta já desconta."], ["Preciso entender de contabilidade?", "Não. Os campos são explicados em linguagem simples, com exemplo."]]
+  },
+  texto: {
+    titulo: "Texto arrumado em segundos",
+    intro: [
+      "O BambuTexto faz a faxina que todo texto pede: contar palavras e caracteres, remover espaços e linhas duplicadas, trocar maiúsculas e minúsculas, ordenar lista, remover acentos, gerar lorem ipsum e limpar texto copiado de PDF ou de site.",
+      "Serve para quem escreve redação, relatório, lista de nomes, legenda e descrição de produto e perde tempo arrumando formatação na mão. O texto é tratado no navegador, sem ser enviado para lugar nenhum."
+    ],
+    exemplos: ["Contar os caracteres da redação que tem limite no formulário.", "Ordenar a lista de convidados em ordem alfabética.", "Limpar o texto colado do PDF que veio com quebra em toda linha.", "Transformar a lista de e-mails em uma linha separada por vírgula."],
+    limites: "Contagem de palavras segue o padrão de separar por espaços; textos com muita pontuação podem variar um pouco entre editores. Para documento oficial, confira o limite no próprio sistema de envio.",
+    faq: [["Meu texto fica guardado?", "Não. Fechou a aba, o texto some."], ["Funciona com texto grande?", "Sim, listas com milhares de linhas são tratadas sem travar na maioria dos aparelhos."], ["Remove acento para sistema antigo?", "Sim, há ferramenta específica para deixar o texto só com caracteres simples."]]
+  },
+  moeda: {
+    titulo: "Moeda, câmbio e poder de compra",
+    intro: [
+      "O BambuMoeda converte valores entre moedas, corrige quantia pela inflação, compara salário em outra época e mostra quanto um valor antigo vale hoje. É a ferramenta para responder se aquele preço de dez anos atrás era caro mesmo.",
+      "Serve para quem viaja, compra em site estrangeiro, recebe de fora ou negocia reajuste de aluguel e contrato. As correções usam índices oficiais brasileiros, como IPCA e INPC, indicados em cada calculadora."
+    ],
+    exemplos: ["Saber quanto custam hoje os 500 reais de 2015.", "Converter o preço do produto importado já com uma estimativa de imposto.", "Corrigir o valor do contrato pelo IPCA do período.", "Comparar a oferta de trabalho em dólar com o salário atual."],
+    limites: "Cotação de câmbio muda ao longo do dia e a do cartão tem spread e IOF por cima. Correção por índice é referência de negociação, não substitui o cálculo oficial do contrato.",
+    faq: [["A cotação é a do dia?", "A página indica a data da cotação usada; para fechar negócio, confira a do seu banco."], ["Qual índice uso para aluguel?", "Depende do contrato; os mais comuns são IPCA e IGP-M, e a ferramenta calcula os dois."], ["Preciso de cadastro?", "Não, é gratuito e direto."]]
+  },
+  festa: {
+    titulo: "Festa calculada para não faltar nem sobrar demais",
+    intro: [
+      "O BambuFesta calcula quantidade de comida, bebida, gelo, bolo e descartáveis pelo número de convidados, monta lista de compras e ajuda a dividir a conta do churrasco sem discussão no grupo.",
+      "Serve para aniversário em casa, churrasco de família, festa da firma e casamento econômico. As quantidades partem de médias de consumo reais e você ajusta pelo perfil dos convidados, se bebem mais, se tem muita criança, se a festa dura a tarde toda."
+    ],
+    exemplos: ["Calcular a carne e a cerveja para 30 pessoas no sábado.", "Descobrir o tamanho do bolo para 50 convidados.", "Dividir a conta do churrasco entre quem bebe e quem não bebe.", "Montar a lista do mercado sem esquecer o gelo."],
+    limites: "Quantidade é estimativa: festa longa e dia quente pedem mais bebida, e convidado que confirma e não vai é clássico. Compre com uma margem pequena e combine quem leva o que sobrar.",
+    faq: [["Calcula para criança separada?", "Sim, você informa adultos e crianças e o consumo é ajustado."], ["Serve para festa sem álcool?", "Sim, dá para zerar a bebida alcoólica e reforçar refrigerante e suco."], ["Gera lista de compras?", "Sim, pronta para copiar e levar ao mercado."]]
+  },
+  saude: {
+    titulo: "Calculadoras de saúde para acompanhar, não para diagnosticar",
+    intro: [
+      "O BambuSaúde reúne IMC, gasto calórico, quantidade de água, frequência cardíaca de treino, data provável do parto, período fértil e outras contas de acompanhamento do corpo, sempre com a explicação do que o número significa.",
+      "Serve para quem está mudando de hábito, treinando, grávida acompanhando as semanas ou só curioso com o próprio corpo. É informação para conversar melhor com o profissional de saúde, não para substituir a consulta."
+    ],
+    exemplos: ["Descobrir quantas calorias manter para perder peso sem passar fome.", "Calcular a zona de frequência do treino de corrida.", "Acompanhar a semana da gestação e a data provável do parto.", "Saber quanta água beber num dia de calor e treino."],
+    limites: "Nenhuma calculadora enxerga seu histórico, seus exames ou seus remédios. Resultado fora do esperado é motivo para procurar médico, não para se automedicar ou mudar dose por conta própria.",
+    faq: [["O IMC vale para atleta?", "Com ressalva: quem tem muita massa muscular pode cair em faixa alta sem estar acima do peso. A página explica isso."], ["A data do parto é exata?", "É uma estimativa pela última menstruação; o ultrassom do primeiro trimestre é mais preciso."], ["Meus dados de saúde são guardados?", "Não. Nada é enviado nem armazenado."]]
+  },
+  meme: {
+    titulo: "Meme e figurinha feitos na hora",
+    intro: [
+      "O BambuMeme coloca texto em imagem nos formatos clássicos de meme, monta figurinha para WhatsApp e ajusta a imagem para caber no padrão de cada rede social, sem marca d'água e sem cadastro.",
+      "Serve para o grupo da família, a página de humor, a loja que quer post leve e quem só quer responder com a figurinha perfeita. A imagem é montada no navegador, então a foto engraçada do amigo não sobe para servidor."
+    ],
+    exemplos: ["Figurinha com a foto do cachorro para o grupo.", "Meme de texto em cima e embaixo no formato clássico.", "Imagem quadrada pronta para o feed e vertical para o story.", "Montagem rápida para a promoção da loja."],
+    limites: "Use imagem que você tem direito de usar, principalmente se for para página comercial. Figurinha tem limite de tamanho no WhatsApp, e a ferramenta já entrega dentro dele.",
+    faq: [["Sai com marca d'água?", "Não, a imagem final é limpa."], ["A figurinha entra direto no WhatsApp?", "Você baixa o arquivo e adiciona pelo próprio WhatsApp, no padrão aceito."], ["Preciso de conta?", "Não, é abrir, montar e baixar."]]
+  },
+  estudo: {
+    titulo: "Estudo com conta feita e método",
+    intro: [
+      "O BambuEstudo calcula média escolar e ponderada, nota necessária para passar, média do ENEM e do SISU, monta cronograma de revisão e ajuda a organizar o tempo de estudo com ciclos de foco.",
+      "Serve para aluno de escola, vestibulando e concurseiro que precisa saber exatamente onde está e quanto falta. Em vez de torcer, você vê a nota que precisa tirar na próxima prova e monta o plano em cima dela."
+    ],
+    exemplos: ["Descobrir a nota mínima na prova final para fechar a média.", "Calcular a média ponderada do SISU com os pesos do curso.", "Montar o cronograma de revisão espaçada até a data da prova.", "Dividir as matérias da semana em ciclos de foco com pausa."],
+    limites: "Peso de prova e critério de aprovação mudam por escola e por edital; confira sempre a regra oficial do seu curso. Cronograma bom é o que cabe na sua rotina, não o mais bonito.",
+    faq: [["Serve para média com pesos diferentes?", "Sim, você informa peso de cada avaliação."], ["O cálculo do SISU usa os pesos do curso?", "Você informa os pesos do edital e a média sai ponderada."], ["Preciso pagar?", "Não, todas as ferramentas de estudo são gratuitas."]]
+  },
+  casa: {
+    titulo: "Obra e casa sem desperdício de material",
+    intro: [
+      "O BambuCasa calcula tinta, piso, azulejo, concreto, tijolo, telha e outros materiais de obra e reforma a partir das medidas do ambiente, já com margem de perda para corte e quebra.",
+      "Serve para quem vai pintar o quarto no fim de semana, trocar o piso da sala ou levantar um muro e não quer voltar três vezes na loja de material. A conta mostra a área, o rendimento considerado e a quantidade sugerida."
+    ],
+    exemplos: ["Litros de tinta para pintar a sala descontando porta e janela.", "Caixas de piso para a cozinha com 10 por cento de perda.", "Quantidade de concreto para a calçada do quintal.", "Tijolos para o muro de divisa de 12 metros."],
+    limites: "Rendimento de tinta e argamassa varia por marca, superfície e mão de quem aplica. Compre um pouco a mais do mesmo lote, principalmente piso e azulejo, porque lote diferente muda o tom.",
+    faq: [["A margem de perda já vem incluída?", "Você escolhe a margem e o resultado já considera; 10 por cento é o padrão sugerido."], ["Serve para ambiente irregular?", "Sim, some as áreas das partes retangulares e informe o total."], ["Preciso de cadastro?", "Não, é medir, preencher e anotar a lista."]]
+  },
+  receita: {
+    titulo: "Receita na medida certa para a sua forma",
+    intro: [
+      "O BambuReceita converte medidas de cozinha, ajusta a receita para mais ou menos porções, troca xícara por grama nos ingredientes mais comuns e calcula tempo e temperatura de forno entre Celsius e Fahrenheit.",
+      "Serve para quem achou a receita perfeita para 4 pessoas e vai cozinhar para 12, ou só tem forma menor que a do vídeo. A conversão usa densidade real de cada ingrediente, porque xícara de farinha e xícara de açúcar não pesam o mesmo."
+    ],
+    exemplos: ["Dobrar a receita do bolo para a festa sem errar o fermento.", "Converter 200 gramas de manteiga para colheres.", "Ajustar a receita americana em Fahrenheit para o forno daqui.", "Reduzir a receita de família para uma pessoa só."],
+    limites: "Tempero e fermento não escalam de forma perfeitamente linear em receita muito grande; ajuste provando. Forno doméstico varia, então o ponto da receita continua mandando mais que o relógio.",
+    faq: [["Converte xícara para grama por ingrediente?", "Sim, cada ingrediente tem sua densidade na conversão."], ["Serve para receita de liquidificador?", "Sim, o ajuste de porções vale para qualquer receita."], ["Preciso de conta?", "Não, é gratuito e direto."]]
+  },
+  fipe: {
+    titulo: "Preço de veículo pela tabela FIPE, sem enrolação",
+    intro: [
+      "O FipeFácil consulta o valor de referência de carros, motos e caminhões pela tabela FIPE, por marca, modelo e ano, e ajuda a comparar com o preço pedido no anúncio antes de fechar negócio.",
+      "Serve para quem vai comprar, vender, trocar ou só conferir se o seguro está avaliando o carro pelo valor certo. É a referência que banco, seguradora e loja usam como ponto de partida na negociação."
+    ],
+    exemplos: ["Conferir se o carro anunciado está acima ou abaixo da tabela.", "Saber o valor do seu carro antes de anunciar.", "Comparar dois modelos do mesmo ano pelo preço de referência.", "Checar o valor usado no cálculo do IPVA e do seguro."],
+    limites: "Tabela FIPE é média de mercado: estado de conservação, quilometragem, opcionais e região fazem o preço real variar para cima e para baixo. Nunca feche negócio só pelo número da tabela, sem ver o veículo e a documentação.",
+    faq: [["O valor é o preço de venda?", "É o preço médio de referência. Carro bem cuidado vende acima, carro com detalhe vende abaixo."], ["Consulta moto e caminhão também?", "Sim, as três categorias da tabela estão disponíveis."], ["Preciso informar a placa?", "A consulta principal é por marca, modelo e ano; placa só quando a ferramenta pede e avisa."]]
+  },
+  data: {
+    titulo: "Calendário, feriados e os melhores dias para folgar",
+    intro: [
+      "O BambuData mostra feriados nacionais e pontos facultativos, conta dias úteis entre datas, calcula prazo em dias corridos e úteis e aponta onde um ou dois dias de férias rendem o descanso mais longo do ano.",
+      "Serve para planejar viagem, marcar entrega, contar prazo de contrato e escolher as férias com inteligência. Quem trabalha com prazo judicial ou administrativo usa a contagem de dias úteis para não errar a data final."
+    ],
+    exemplos: ["Descobrir em que dia cai o prazo de 15 dias úteis da notificação.", "Escolher as férias encostando no feriado prolongado.", "Contar quantos dias úteis faltam para a entrega do projeto.", "Ver todos os feriados do ano que vem para planejar a viagem."],
+    limites: "Feriado municipal e estadual varia por cidade, e ponto facultativo depende do órgão ou da empresa. Para prazo oficial, confirme no calendário do tribunal ou do órgão responsável.",
+    faq: [["Inclui feriado da minha cidade?", "Os nacionais estão todos; municipais dependem de lei local e devem ser conferidos na prefeitura."], ["Conta dia útil excluindo o primeiro dia?", "A calculadora explica a regra usada e permite ajustar a contagem."], ["Preciso de cadastro?", "Não, é abrir e consultar."]]
+  }
+};
+
+function blocoEditorial(caminho) {
+  const chave = caminho === "/" ? "" : caminho.replace(/^\/|\/$/g, "");
+  if (chave.includes("/")) return "";
+  const e = EDITORIAL[chave];
+  if (!e) return "";
+  const exemplos = e.exemplos.map((x) => `<li>${esc(x)}</li>`).join("");
+  const faq = e.faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("");
+  return `<section aria-label="Sobre esta página" style="max-width:880px;margin:0 auto;padding:24px 20px 8px;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.65">
+<h2 style="font-size:24px;line-height:1.25;margin:8px 0 12px">${esc(e.titulo)}</h2>
+${e.intro.map((p) => `<p>${esc(p)}</p>`).join("\n")}
+<h3 style="font-size:18px;margin:24px 0 8px">Exemplos de uso</h3>
+<ul>${exemplos}</ul>
+<h3 style="font-size:18px;margin:24px 0 8px">Limites e cuidados</h3>
+<p>${esc(e.limites)}</p>
+<h3 style="font-size:18px;margin:24px 0 8px">Perguntas frequentes</h3>
+${faq}
+</section>`;
+}
+
 function rodapeFamilia(caminho) {
   const links = SITES.map((s) =>
     `<a href="/${s.slug}/" style="display:inline-flex;align-items:center;min-height:44px;padding:4px 10px">${esc(s.nome)}</a>`).join("");
@@ -851,7 +1076,7 @@ function posProcessar(resposta, request, url) {
       el.append(`<meta property="og:image" content="${og}"><meta name="twitter:image" content="${og}">`, { html: true });
     }})
     .on("body", { element(el) {
-      el.append(rodapeFamilia(url.pathname) + scriptNavegacao(url.pathname), { html: true });
+      el.append(blocoEditorial(url.pathname) + rodapeFamilia(url.pathname) + scriptNavegacao(url.pathname), { html: true });
     }})
     .transform(base);
   return aplicarSeguranca(reescrita);
