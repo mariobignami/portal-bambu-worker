@@ -787,13 +787,18 @@ function respostaOg(b64) {
   for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
   return new Response(bytes, { headers: { "content-type": "image/png", "cache-control": "public, max-age=604800" } });
 }
-function aplicarSeguranca(resposta) {
+function aplicarSeguranca(resposta, caminho = "") {
   const headers = new Headers(resposta.headers);
   headers.set("strict-transport-security", "max-age=31536000; includeSubDomains");
   headers.set("x-content-type-options", "nosniff");
   headers.set("referrer-policy", "strict-origin-when-cross-origin");
   headers.set("permissions-policy", "camera=(self), microphone=(self), geolocation=()");
   headers.set("x-frame-options", "SAMEORIGIN");
+  if (caminho === "/livros/" || caminho === "/livros") {
+    // A origem raw do GitHub manda CSP sandbox que bloqueia as capas.
+    headers.set("content-security-policy",
+      "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'");
+  }
   headers.set("content-security-policy-report-only",
     "default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https: blob:; style-src 'self' 'unsafe-inline' https:; img-src 'self' https: data: blob:; frame-ancestors 'self'");
   return new Response(resposta.body, { status: resposta.status, headers });
@@ -1073,7 +1078,7 @@ function posProcessar(resposta, request, url) {
   const tipo = resposta.headers.get("content-type") || "";
   if (request.method === "HEAD" || resposta.status !== 200 || !tipo.includes("text/html") ||
       typeof HTMLRewriter === "undefined")
-    return aplicarSeguranca(resposta);
+    return aplicarSeguranca(resposta, url.pathname);
   const seg = url.pathname.split("/").filter(Boolean);
   const site = seg.length ? SITE_POR_SLUG.get(seg[0]) : null;
   const og = site && site.slug === "data"
@@ -1094,7 +1099,7 @@ function posProcessar(resposta, request, url) {
       el.append(blocoEditorial(url.pathname) + rodapeFamilia(url.pathname) + scriptNavegacao(url.pathname), { html: true });
     }})
     .transform(base);
-  return aplicarSeguranca(reescrita);
+  return aplicarSeguranca(reescrita, url.pathname);
 }
 
 export default {
