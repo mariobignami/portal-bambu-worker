@@ -660,11 +660,11 @@ async function tratar(request) {
 
   if (caminho === "/data/og-bambu-data.png") return respostaOg(OG_DATA_B64);
   if (/^\/og\/[a-z]+\.png$/.test(caminho)) return respostaOg(OG_PORTAL_B64);
-  if (["/privacidade/", "/termos/", "/sobre/", "/contato/"].includes(caminho)) {
+  if (["/privacidade/", "/termos/", "/sobre/", "/contato/", "/livros/"].includes(caminho)) {
     const destino = `${ORIGEM_RAW}${caminho}index.html${consulta}`;
     return metodoLeitura ? servirOrigem(destino, request) : passarMetodo(destino, request);
   }
-  if (["/privacidade", "/termos", "/sobre", "/contato"].includes(caminho))
+  if (["/privacidade", "/termos", "/sobre", "/contato", "/livros"].includes(caminho))
     return redirecionar(`https://${DOMINIO}${caminho}/${consulta}`);
   const SAZONAIS = {
     "calc/saque-aniversario-fgts": "saque-aniversario-fgts",
